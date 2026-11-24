@@ -62,6 +62,11 @@ def setup(const):
         raise ValueError(f"Unknown gamepad button(s) {unknown}: use A, B, X, Y, START, BACK, "
                          f"LEFTSHOULDER, RIGHTSHOULDER, LEFTTRIGGER, RIGHTTRIGGER, DPAD_UP, DPAD_DOWN, "
                          f"DPAD_LEFT or DPAD_RIGHT.")
+    # SDL can announce a pad a moment after start-up (about 0.1 s on macOS): wait up to 1 s
+    end = core.getTime() + 1
+    while pygame.joystick.get_count() == 0 and core.getTime() < end:
+        pygame.event.pump()
+        core.wait(0.05)
     if pygame.joystick.get_count() == 0:
         raise RuntimeError("gamepad_buttons is set in constants.py but no gamepad is plugged in. "
                            "Plug it in, or remove gamepad_buttons to use the keyboard only.")
