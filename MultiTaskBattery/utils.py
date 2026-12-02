@@ -35,7 +35,13 @@ def append_data_to_file(filename,data):
     """
     if os.path.isfile(filename):
         old_data = pd.read_csv(filename, sep = '\t')
-        data = pd.concat([old_data,data],axis = 0)
+        # Every column of either part, in order, so none is lost below
+        columns = list(dict.fromkeys(list(old_data.columns) + list(data.columns)))
+        # Leave out columns that are empty in one part (e.g. acc of a rest block) while
+        # joining: pandas warns about them, and reindex adds them back as empty cells
+        old_data = old_data.dropna(axis=1, how='all')
+        data = data.dropna(axis=1, how='all')
+        data = pd.concat([old_data, data], axis=0).reindex(columns=columns)
     data.to_csv(filename, sep = '\t', index = False)
 
 def module_dirs(task_modules):
