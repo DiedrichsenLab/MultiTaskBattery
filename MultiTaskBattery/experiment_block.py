@@ -313,7 +313,11 @@ class Experiment:
                 one_row.insert(2, 'scan_num', self.scan_num)
                 ut.append_data_to_file(self.run_data_file, one_row)
 
-            self.screen.fixation_cross()
+            # A fixation cross fills the gap before the next block. If the next block is due within
+            # 0.1 s, it is skipped: it would only flash between this block's last screen and the next
+            is_last = t_num == len(self.task_obj_list) - 1
+            if is_last or self.ttl_clock.get_time() < self.run_info.start_time.iloc[t_num + 1] - 0.1:
+                self.screen.fixation_cross()
 
             # If last task, wait until the endtime for the last task, which for imaging could be longer than the task duration
             # Note that endtime is not used for any task but the last one
