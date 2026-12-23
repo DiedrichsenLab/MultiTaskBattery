@@ -127,7 +127,7 @@ def make_run_file(task_list,
     if not isinstance(task_dur, (list, tuple)):
         task_dur = [task_dur] * n
     R = {'task_name':task_list,
-         'task_code':task_table['code'].iloc[indx],
+         'task_code':task_table['code'].iloc[indx].values,
          'task_file':tfiles,
          'instruction_dur':instruction_dur,
          'task_dur':task_dur}
